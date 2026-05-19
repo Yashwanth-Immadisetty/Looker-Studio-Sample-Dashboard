@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Looker Studio Master Enterprise Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface2: #f0f2f7;
+    --border: #e2e6ef;
+    --text: #1a2035;
+    --text-muted: #6b7a99;
+    --accent: #1a73e8;
+    --accent2: #00bfa5;
+    --accent3: #7c4dff;
+    --accent4: #ff4081;
+    --accent5: #ffab00;
+    --header-bg: #1a2035;
+    --tab-active: #1a73e8;
+    --tab-bg: #2d3a52;
+    --positive: #00c853;
+    --negative: #ff3d00;
+    --chart-blue: #1a73e8;
+    --chart-teal: #00bfa5;
+    --chart-purple: #7c4dff;
+    --chart-pink: #ff4081;
+    --chart-yellow: #ffab00;
+    --chart-orange: #ff6d00;
+    --chart-red: #d50000;
+    --chart-green: #00c853;
+    --shadow: 0 2px 12px rgba(26,32,53,0.08);
+    --radius: 8px;
+    --sidebar-w: 230px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--header-bg);
+    color: #fff;
+    padding: 0 20px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-icon { font-size: 18px; }
+  .header-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #e8ecf4;
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    background: var(--tab-bg);
+    display: flex;
+    gap: 2px;
+    padding: 0 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 9px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #a0aec0;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all .18s;
+    letter-spacing: 0.02em;
+  }
+  .tab:hover { color: #e2e8f0; }
+  .tab.active {
+    color: #fff;
+    border-bottom-color: var(--accent);
+    background: rgba(26,115,232,.15);
+  }
+
+  /* ── LAYOUT ── */
+  .page { display: none; }
+  .page.active { display: flex; min-height: calc(100vh - 88px); }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+  }
+  .sidebar-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 8px; }
+  .filter-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .radio-group { display: flex; gap: 14px; flex-wrap: wrap; }
+  .radio-item { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .radio-item input { accent-color: var(--accent); cursor: pointer; }
+  .radio-item span { font-size: 12px; }
+
+  select, .date-range {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7a99' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 9px center;
+    padding-right: 28px;
+  }
+  select:focus { outline: none; border-color: var(--accent); }
+
+  .date-range {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: default;
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+
+  .reset-btn {
+    margin-top: auto;
+    padding: 10px;
+    background: #e53935;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: center;
+    letter-spacing: 0.03em;
+    transition: background .15s;
+  }
+  .reset-btn:hover { background: #c62828; }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    padding: 16px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .page-header {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ── KPI CARDS ── */
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .kpi-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .kpi-trend {
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .kpi-trend.up { color: var(--positive); }
+  .kpi-trend.down { color: var(--negative); }
+  .kpi-trend.neutral { color: var(--accent2); }
+
+  /* ── CHART ROW ── */
+  .chart-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .chart-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── SVG CHARTS ── */
+  svg { overflow: visible; }
+  .chart-wrap { width: 100%; }
+
+  /* ── TABLE ── */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  tbody tr { transition: background .12s; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text);
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .badge-blue { background: #e3f0fd; color: var(--accent); }
+  .badge-teal { background: #e0f7f4; color: #00897b; }
+  .badge-purple { background: #ede7f6; color: #6200ea; }
+  .badge-pink { background: #fce4ec; color: #c2185b; }
+  .badge-yellow { background: #fffde7; color: #f57f17; }
+  .badge-green { background: #e8f5e9; color: #2e7d32; }
+  .badge-orange { background: #fff3e0; color: #e65100; }
+  .badge-red { background: #ffebee; color: #c62828; }
+
+  /* ── BAR CHART ── */
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { width: 90px; font-size: 11px; color: var(--text); text-align: right; flex-shrink: 0; }
+  .bar-track { flex: 1; background: var(--surface2); border-radius: 4px; height: 18px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width .6s cubic-bezier(.4,0,.2,1); }
+  .bar-val { width: 55px; font-size: 11px; font-weight: 600; color: var(--text); font-family: 'IBM Plex Mono', monospace; }
+
+  /* ── MINI STAT ROW ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+  }
+  .stat-card .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); font-weight: 600; }
+  .stat-card .val { font-size: 22px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; margin-top: 4px; }
+  .stat-card .chg { font-size: 11px; margin-top: 3px; }
+
+  /* Donut */
+  .donut-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+  .donut-label { position: absolute; text-align: center; }
+  .donut-label .dv { font-family: 'Space Grotesk',sans-serif; font-size: 20px; font-weight: 700; color: var(--text); }
+  .donut-label .ds { font-size: 10px; color: var(--text-muted); }
+
+  .legend { display: flex; flex-direction: column; gap: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .legend-name { flex: 1; color: var(--text); }
+  .legend-pct { color: var(--text-muted); font-family: 'IBM Plex Mono', monospace; }
+
+  /* gauge */
+  .gauge-wrap { display: flex; flex-direction: column; align-items: center; }
+
+  /* Two-col content */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <span class="header-icon">⬛</span>
+  <span class="header-title">Looker Studio Master Enterprise Dashboard (9-in-1 Data Template)</span>
+</div>
+
+<!-- TABS -->
+<div class="tabs" id="tabBar">
+  <div class="tab active" onclick="switchTab(0)">DB1: Requests</div>
+  <div class="tab" onclick="switchTab(1)">DB2: Master</div>
+  <div class="tab" onclick="switchTab(2)">DB3: Quality</div>
+  <div class="tab" onclick="switchTab(3)">DB4: Workflows</div>
+  <div class="tab" onclick="switchTab(4)">DB5: NPS</div>
+  <div class="tab" onclick="switchTab(5)">DB6: Exits</div>
+  <div class="tab" onclick="switchTab(6)">DB7: ESP</div>
+  <div class="tab" onclick="switchTab(7)">DB8: FTE</div>
+  <div class="tab" onclick="switchTab(8)">DB9: Docs</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ DB1: REQUESTS ═══ -->
+<div class="page active" id="page0">
+  <div class="sidebar">
+    <div class="sidebar-title">⊞ Filters &amp; Inputs</div>
+
+    <div class="filter-group">
+      <div class="filter-label">⏱ Time Granularity</div>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="gran0" value="day" onchange="updateDB1()"> <span>Day</span></label>
+        <label class="radio-item"><input type="radio" name="gran0" value="week" onchange="updateDB1()"> <span>Week</span></label>
+        <label class="radio-item"><input type="radio" name="gran0" value="month" onchange="updateDB1()" checked> <span>Month</span></label>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Date Range</div>
+      <div class="date-range">📅 Jan 1, 2026 – May 18, 2026</div>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Region (Global Filter)</div>
+      <select id="db1-region" onchange="updateDB1()">
+        <option>All Regions (APAC, Europe, AMER…)</option>
+        <option>APAC</option>
+        <option>Europe</option>
+        <option>AMER</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Project / Department</div>
+      <select id="db1-project" onchange="updateDB1()">
+        <option>All Projects</option>
+        <option>Project Nexus Alpha</option>
+        <option>Quantum DB Upgrade</option>
+        <option>Data Pipeline V2</option>
+        <option>Automated QA Suite</option>
+        <option>DevOps Pipeline</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Status / Category</div>
+      <select id="db1-status" onchange="updateDB1()">
+        <option>All Statuses (Active, Pending…)</option>
+        <option>Active</option>
+        <option>Pending</option>
+        <option>Completed</option>
+        <option>On Hold</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Reporting Manager</div>
+      <select id="db1-mgr" onchange="updateDB1()">
+        <option>All Managers</option>
+        <option>Alice Wong</option>
+        <option>Bob Johnson</option>
+        <option>Jane Doe</option>
+        <option>John Smith</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">Employee/Vendor Type</div>
+      <select id="db1-type" onchange="updateDB1()">
+        <option>All Types</option>
+        <option>Employee</option>
+        <option>Vendor</option>
+        <option>Contractor</option>
+      </select>
+    </div>
+
+    <button class="reset-btn" onclick="resetDB1()">⟳ Reset Filters</button>
+  </div>
+  <div class="main">
+    <div class="page-header">◈ Active Page Output: DB1 – Requests &amp; Efforts Visualization</div>
+
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Requests Volume</div>
+        <div class="kpi-value" id="db1-kpi1">1,482</div>
+        <div class="kpi-trend up" id="db1-t1">▲ +12% vs last month</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Estimated Efforts</div>
+        <div class="kpi-value" id="db1-kpi2">8,640 hrs</div>
+        <div class="kpi-trend up" id="db1-t2">▲ +8.3% vs last month</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Effort Per Project</div>
+        <div class="kpi-value" id="db1-kpi3">42.5 days</div>
+        <div class="kpi-trend down" id="db1-t3">▼ −4.1% improvement</div>
+      </div>
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">◈ Trend Over Time (Granularity: <span id="db1-gran-label">Month</span>)</div>
+        <svg id="db1-line" viewBox="0 0 460 180" width="100%" height="180"></svg>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">◈ Breakdown by Scope / Discipline</div>
+        <div class="bar-chart" id="db1-bars"></div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="chart-title">◈ Filtered Dynamic Table Output (Rows match selections on the left)</div>
+      <table>
+        <thead><tr>
+          <th>RequestNo</th><th>TimeStamp Creation</th><th>Requestor Name</th>
+          <th>Project Name</th><th>Region</th><th>Scope</th><th>Est. Efforts</th>
+        </tr></thead>
+        <tbody id="db1-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ DB2: MASTER ═══ -->
+<div class="page" id="page1">
+  <div class="sidebar">
+    <div class="sidebar-title">⊞ Filters &amp; Inputs</div>
+    <div class="filter-group">
+      <div class="filter-label">⏱ Time Granularity</div>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="gran1" value="day" onchange="updateDB2()"> <span>Day</span></label>
+        <label class="radio-item"><input type="radio" name="gran1" value="week" onchange="updateDB2()"> <span>Week</span></label>
+        <label class="radio-item"><input type="radio" name="gran1" value="month" onchange="updateDB2()" checked> <span>Month</span></label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Business Unit</div>
+      <select id="db2-bu" onchange="updateDB2()">
+        <option>All Units</option><option>Engineering</option><option>Operations</option><option>Finance</option><option>Marketing</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Priority</div>
+      <select id="db2-pri" onchange="updateDB2()">
+        <option>All Priorities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Year</div>
+      <select id="db2-yr" onchange="updateDB2()"><option>2026</option><option>2025</option><option>2024</option></select>
+    </div>
+    <button class="reset-btn" onclick="resetDB2()">⟳ Reset Filters</button>
+  </div>
+  <div class="main">
+    <div class="page-header">◈ Active Page Output: DB2 – Master Summary View</div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="lbl">Total Projects</div><div class="val" style="color:var(--accent)">284</div><div class="chg up kpi-trend">▲ +18 this month</div></div>
+      <div class="stat-card"><div class="lbl">Active Teams</div><div class="val" style="color:var(--accent2)">47</div><div class="chg up kpi-trend">▲ +3</div></div>
+      <div class="stat-card"><div class="lbl">Budget Used</div><div class="val" style="color:var(--accent3)">68%</div><div class="chg down kpi-trend">▼ On track</div></div>
+      <div class="stat-card"><div class="lbl">Open Tickets</div><div class="val" style="color:var(--accent4)">132</div><div class="chg up kpi-trend">▲ +22 this week</div></div>
+    </div>
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-title">◈ Portfolio Distribution by Unit</div>
+        <div style="display:flex;align-items:center;gap:20px;padding-top:6px;">
+          <div class="donut-wrap">
+            <svg viewBox="0 0 130 130" width="130" height="130" id="db2-donut"></svg>
+            <div class="donut-label"><div class="dv">284</div><div class="ds">Projects</div></div>
+          </div>
+          <div class="legend" id="db2-legend"></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">◈ Monthly Budget Burn Rate</div>
+        <svg id="db2-line" viewBox="0 0 300 180" width="100%" height="180"></svg>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="chart-title">◈ Master Project Registry</div>
+      <table>
+        <thead><tr><th>Project ID</th><th>Name</th><th>Unit</th><th>Priority</th><th>Budget</th><th>Status</th><th>Lead</th></tr></thead>
+        <tbody>
+          <tr><td>PRJ-001</td><td>Nexus Alpha</td><td><span class="badge badge-blue">Engineering</span></td><td>Critical</td><td>$420K</td><td><span class="badge badge-green">Active</span></td><td>Jane Doe</td></tr>
+          <tr><td>PRJ-002</td><td>Quantum DB</td><td><span class="badge badge-purple">Operations</span></td><td>High</td><td>$210K</td><td><span class="badge badge-green">Active</span></td><td>John Smith</td></tr>
+          <tr><td>PRJ-003</td><td>Data Pipeline V2</td><td><span class="badge badge-teal">Finance</span></td><td>Medium</td><td>$95K</td><td><span class="badge badge-yellow">Pending</span></td><td>Alice Wong</td></tr>
+          <tr><td>PRJ-004</td><td>QA Suite Auto</td><td><span class="badge badge-blue">Engineering</span></td><td>High</td><td>$175K</td><td><span class="badge badge-green">Active</span></td><td>Bob Johnson</td></tr>
+          <tr><td>PRJ-005</td><td>DevOps Pipeline</td><td><span class="badge badge-pink">Marketing</span></td><td>Low</td><td>$60K</td><td><span class="badge badge-orange">On Hold</span></td><td>Carlos Ray</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ DB3: QUALITY ═══ -->
+<div class="page" id="page2">
+  <div class="sidebar">
+    <div class="sidebar-title">⊞ Filters &amp; Inputs</div>
+    <div class="filter-group">
+      <div class="filter-label">⏱ Time Granularity</div>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="gran2" value="day" onchange="updateDB3()"> <span>Day</span></label>
+        <label class="radio-item"><input type="radio" name="gran2" value="week" onchange="updateDB3()"> <span>Week</span></label>
+        <label class="radio-item"><input type="radio" name="gran2" value="month" onchange="updateDB3()" checked> <span>Month</span></label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Defect Severity</div>
+      <select id="db3-sev" onchange="updateDB3()">
+        <option>All Severities</option><option>Critical</option><option>Major</option><option>Minor</option><option>Trivial</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Test Environment</div>
+      <select id="db3-env" onchange="updateDB3()">
+        <option>All Environments</option><option>Dev</option><option>Staging</option><option>Production</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Team</div>
+      <select id="db3-team" onchange="updateDB3()">
+        <option>All Teams</option><option>QA Alpha</option><option>QA Beta</option><option>Automation</option>
+      </select>
+    </div>
+    <button class="reset-btn" onclick="">⟳ Reset Filters</button>
+  </div>
+  <div class="main">
+    <div class="page-header">◈ Active Page Output: DB3 – Quality Metrics</div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-label">Total Test Cases</div><div class="kpi-value">3,840</div><div class="kpi-trend up">▲ +6.2% vs last period</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pass Rate</div><div class="kpi-value">91.4%</div><div class="kpi-trend up">▲ +2.1 pts</div></div>
+      <div class="kpi-card"><div class="kpi-label">Open Defects</div><div class="kpi-value">142</div><div class="kpi-trend down">▼ −18 resolved</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">◈ Defect Trend by Severity</div>
+        <svg id="db3-line" viewBox="0 0 460 180" width="100%" height="180"></svg>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">◈ Defects by Type</div>
+        <div class="bar-chart">
+          <div class="bar-row"><div class="bar-label">UI/UX</div><div class="bar-track"><div class="bar-fill" style="width:72%;background:var(--chart-blue)"></div></div><div class="bar-val">58 bugs</div></div>
+          <div class="bar-row"><div class="bar-label">Logic</div><div class="bar-track"><div class="bar-fill" style="width:56%;background:var(--chart-purple)"></div></div><div class="bar-val">45 bugs</div></div>
+          <div class="bar-row"><div class="bar-label">Performance</div><div class="bar-track"><div class="bar-fill" style="width:42%;background:var(--chart-teal)"></div></div><div class="bar-val">34 bugs</div></div>
+          <div class="bar-row"><div class="bar-label">Security</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:var(--chart-pink)"></div></div><div class="bar-val">15 bugs</div></div>
+          <div class="bar-row"><div class="bar-label">Config</div><div class="bar-track"><div class="bar-fill" style="width:25%;background:var(--chart-yellow)"></div></div><div class="bar-val">20 bugs</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="chart-title">◈ Active Defect Register</div>
+      <table>
+        <thead><tr><th>Defect ID</th><th>Title</th><th>Severity</th><th>Environment</th><th>Team</th><th>Status</th><th>Reported</th></tr></thead>
+        <tbody>
+          <tr><td>DEF-0441</td><td>Login timeout on Safari</td><td><span class="badge badge-red">Critical</span></td><td>Production</td><td>QA Alpha</td><td><span class="badge badge-orange">Open</span></td><td>2026-05-17</td></tr>
+          <tr><td>DEF-0440</td><td>Report export fails</td><td><span class="badge badge-orange">Major</span></td><td>Staging</td><td>Automation</td><td><span class="badge badge-blue">In Progress</span></td><td>2026-05-16</td></tr>
+          <tr><td>DEF-0439</td><td>Dashboard slow load</td><td><span class="badge badge-yellow">Minor</span></td><td>Dev</td><td>QA Beta</td><td><span class="badge badge-green">Fixed</span></td><td>2026-05-14</td></tr>
+          <tr><td>DEF-0438</td><td>Null pointer API v3</td><td><span class="badge badge-red">Critical</span></td><td>Production</td><td>QA Alpha</td><td><span class="badge badge-orange">Open</span></td><td>2026-05-13</td></tr>
+          <tr><td>DEF-0437</td><td>CSS misalignment mobile</td><td><span class="badge badge-teal">Trivial</span></td><td>Dev</td><td>QA Beta</td><td><span class="badge badge-green">Fixed</span></td><td>2026-05-12</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ DB4: WORKFLOWS ═══ -->
+<div class="page" id="page3">
+  <div class="sidebar">
+    <div class="sidebar-title">⊞ Filters &amp; Inputs</div>
+    <div class="filter-group">
+      <div class="filter-label">⏱ Time Granularity</div>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="gran3" value="day"> <span>Day</span></label>
+        <label class="radio-item"><input type="radio" name="gran3" value="week"> <span>Week</span></label>
+        <label class="radio-item"><input type="radio" name="gran3" value="month" checked> <span>Month</span></label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Process Type</div>
+      <select><option>All Processes</option><option>Approval</option><option>Review</option><option>Deployment</option><option>Onboarding</option></select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Assignee</div>
+      <select><option>All Assignees</option><option>Jane Doe</option><option>John Smith</option><option>Alice Wong</option></select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">SLA Status</div>
+      <select><option>All</option><option>Within SLA</option><option>At Risk</option><option>Breached</option></select>
+    </div>
+    <button class="reset-btn">⟳ Reset Filters</button>
+  </div>
+  <div class="main">
+    <div class="page-header">◈ Active Page Output: DB4 – Workflow Performance</div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-label">Workflows Initiated</div><div class="kpi-value">924</div><div class="kpi-trend up">▲ +9.4%</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Cycle Time</div><div class="kpi-value">3.2 days</div><div class="kpi-trend up">▲ Improved 0.8d</div></div>
+      <div class="kpi-card"><div class="kpi-label">SLA Compliance</div><div class="kpi-value">87.6%</div><div class="kpi-trend down">▼ −1.4 pts</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">◈ Workflow Volume Trend</div>
+        <svg id="db4-line" viewBox="0 0 460 180" width="100%" height="180"></svg>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">◈ By Process Type</div>
+        <div class="bar-chart">
+          <div class="bar-row"><div class="bar-label">Approval</div><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--chart-blue)"></div></div><div class="bar-val">312 wf</div></div>
+          <div class="bar-row"><div class="bar-label">Review</div><div class="bar-track"><div class="bar-fill" style="width:62%;background:var(--chart-teal)"></div></div><div class="bar-val">240 wf</div></div>
+          <div class="bar-row"><div class="bar-label">Deployment</div><div class="bar-track"><div class="bar-fill" style="width:48%;background:var(--chart-purple)"></div></div><div class="bar-val">188 wf</div></div>
+          <div class="bar-row"><div class="bar-label">Onboarding</div><div class="bar-track"><div class="bar-fill" style="width:30%;background:var(--chart-yellow)"></div></div><div class="bar-val">116 wf</div></div>
+          <div class="bar-row"><div class="bar-label">Offboarding</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:var(--chart-pink)"></div></div><div class="bar-val">68 wf</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="chart-title">◈ Active Workflow Queue</div>
+      <table>
+        <thead><tr><th>WF ID</th><th>Process</th><th>Assignee</th><th>Started</th><th>Due</th><th>Cycle Time</th><th>SLA</th></tr></thead>
+        <tbody>
+          <tr><td>WF-2241</td><td>Approval</td><td>Jane Doe</td><td>2026-05-18</td><td>2026-05-20</td><td>1.2 days</td><td><span class="badge badge-green">On Track</span></td></tr>
+          <tr><td>WF-2240</td><td>Deployment</td><td>Alice Wong</td><td>2026-05-16</td><td>2026-05-19</td><td>3.0 days</td><td><span class="badge badge-yellow">At Risk</span></td></tr>
+          <tr><td>WF-2239</td><td>Review</td><td>John Smith</td><td>2026-05-15</td><td>2026-05-18</td><td>4.1 days</td><td><span class="badge badge-red">Breached</span></td></tr>
+          <tr><td>WF-2238</td><td>Onboarding</td><td>Bob Johnson</td><td>2026-05-14</td><td>2026-05-21</td><td>2.5 days</td><td><span class="badge badge-green">On Track</span></td></tr>
+          <tr><td>WF-2237</td><td>Approval</td><td>Carlos Ray</td><td>2026-05-13</td><td>2026-05-17</td><td>5.2 days</td><td><span class="badge badge-red">Breached</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ DB5: NPS ═══ -->
+<div class="page" id="page4">
+  <div class="sidebar">
+    <div class="sidebar-title">⊞ Filters &amp; Inputs</div>
+    <div class="filter-group">
+      <div class="filter-label">⏱ Time Granularity</div>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="gran4" value="day"> <span>Day</span></label>
+        <label class="radio-item"><input type="radio" name="gran4" value="week"> <span>Week</span></label>
+        <label class="radio-item"><input type="radio" name="gran4" value="month" checked> <span>Month</span></label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Survey Channel</div>
+      <select><option>All Channels</option><option>Email</option><option>In-App</option><option>SMS</option></select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Segment</div>
+      <select><option>All Segments</option><option>Enterprise</option><option>SMB</option><option>Government</option></select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Region</div>
+      <select><option>All Regions</option><option>APAC</option><option>Europe</option><option>AMER</option></select>
+    </div>
+    <button class="reset-btn">⟳ Reset Filters</button>
+  </div>
+  <div class="main">
+    <div class="page-header">◈ Active Page Output: DB5 – NPS &amp; Customer Satisfaction</div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-label">Net Promoter Score</div><div class="kpi-value">+62</div><div class="kpi-trend up">▲ +7 pts vs last quarter</div></div>
+      <div class="kpi-card"><div class="kpi-label">Survey Responses</div><div class="kpi-value">2,841</div><div class="kpi-trend up">▲ +14.2%</div></div>
+      <div class="kpi-card"><div class="kpi-label">CSAT Score</div><div class="kpi-value">4.3 / 5</div><div class="kpi-trend up">▲ +0.2</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">◈ NPS Score Trend</div>
+        <svg id="db5-line" viewBox="0 0 460 180" width="100%" height="180"></svg>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">◈ Promoter / Passive / Detractor Split</div>
+        <div style="display:flex;align-items:center;gap:20px;padding-top:6px;">
+          <div class="donut-wrap">
+            <svg id="db5-donut" viewBox="0 0 130 130" width="130" height="130"></svg>
+            <div class="donut-label"><div class="dv">+62</div><div class="ds">NPS</div></div>
+          </div>
+          <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--chart-green)"></div><div class="legend-name">Promoters</div><div class="legend-pct">72%</div></div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--chart-yellow)"></div><div class="legend-name">Passives</div><div class="legend-pct">18%</div></div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--chart-red)"></div><div class="legend-name">Detractors</div><div class="legend-pct">10%</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="chart-title">◈ Recent Survey Responses</div>
+      <table>
+        <thead><tr><th>Response ID</th><th>Date</th><th>Channel</th><th>Segment</th><th>Region</th><th>Score</th><th>Category</th></tr></thead>
+        <tbody>
+          <tr><td>NPS-8821</td><td>2026-05-18</td><td>Email</td><td>Enterprise</td><td>APAC</td><td>9</td><td><span class="badge badge-green">Promoter</span></td></tr>
+          <tr><td>NPS-8820</td><td>2026-05-18</td><td>In-App</td><td>SMB</td><td>AMER</td><td>7</td><td><span class="badge badge-yellow">Passive</span></td></tr>
+          <tr><td>NPS-8819</td><td>2026-05-17</td><td>SMS</td><td>Government</td><td>Europe</td><td>10</td><td><span class="badge badge-green">Promoter</span></td></tr>
+          <tr><td>NPS-8818</td><td>2026-05-17</td><td>Email</td><td>Enterprise</td><td>APAC</td><td>4</td><td><span class="badge badge-red">Detractor</span></td></tr>
+          <tr><td>NPS-8817</td><td>2026-05-16</td><td>In-App</td><td>SMB</td><td>AMER</td><td>8</td><td><span class="badge badge-yellow">Passive</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ DB6: EXITS ═══ -->
+<div class="page" id="page5">
+  <div class="sidebar">
+    <div class="sidebar-title">⊞ Filters &amp; Inputs</div>
+    <div class="filter-group">
+      <div class="filter-label">⏱ Time Granularity</div>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="gran5" value="day"> <span>Day</span></label>
+        <label class="radio-item"><input type="radio" name="gran5" value="week"> <span>Week</span></label>
+        <label class="radio-item"><input type="radio" name="gran5" value="month" checked> <span>Month</span></label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Department</div>
+      <select><option>All Departments</option><option>Engineering</option><option>HR</option><option>Finance</option><option>Sales</option></select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Exit Reason</div>
+      <select><option>All Reasons</option><option>Resignation</option><option>Termination</option><option>Retirement</option><option>Contract End</option></select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Tenure Band</div>
+      <select><option>All Bands</option><option>&lt;1 Year</option><option>1–3 Years</option><option>3–5 Years</option><option>5+ Years</option></select>
+    </div>
+    <button class="reset-btn">⟳ Reset Filters</button>
+  </div>
+  <div class="main">
+    <div class="page-header">◈ Active Page Output: DB6 – Employee Exit Analytics</div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-label">Total Exits (YTD)</div><div class="kpi-value">148</div><div class="kpi-trend down">▼ +12 vs same period LY</div></div>
+      <div class="kpi-card"><div class="kpi-label">Attrition Rate</div><div class="kpi-value">8.4%</div><div class="kpi-trend down">▼ +0.6 pts vs target</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Tenure at Exit</div><div class="kpi-value">2.8 yrs</div><div class="kpi-trend up">▲ Stable</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">◈ Monthly Exit Volume</div>
+        <svg id="db6-line" viewBox="0 0 460 180" width="100%" height="180"></svg>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">◈ By Exit Reason</div>
+        <div class="bar-chart">
+          <div class="bar-row"><div class="bar-label">Resignation</div><div class="bar-track"><div class="bar-fill" style="width:75%;background:var(--chart-blue)"></div></div><div class="bar-val">74</div></div>
+          <div class="bar-row"><div class="bar-label">Contract End</div><div class="bar-track"><div class="bar-fill" style="width:35%;background:var(--chart-teal)"></div></div><div class="bar-val">35</div></div>
+          <div class="bar-row"><div class="bar-label">Termination</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:var(--chart-pink)"></div></div><div class="bar-val">22</div></div>
+          <div class="bar-row"><div class="bar-label">Retirement</div><div class="bar-track"><div class="bar-fill" style="width:17%;background:var(--chart-yellow)"></div></div><div class="bar-val">17</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="chart-title">◈ Exit Interview Register</div>
+      <table>
+        <thead><tr><th>Exit ID</th><th>Employee</th><th>Department</th><th>Reason</th><th>Tenure</th><th>Last Day</th><th>Survey</th></tr></thead>
+        <tbody>
+          <tr><td>EXT-0148</td><td>Maria Lopez</td><td>Engineering</td><td>Resignation</td><td>2.1 yrs</td><td>2026-05-31</td><td><span class="badge badge-green">Completed</span></td></tr>
+          <tr><td>EXT-0147</td><td>Tom Wright</td><td>Sales</td><td>Contract End</td><td>0.9 yrs</td><td>2026-05-30</td><td><span class="badge badge-yellow">Pending</span></td></tr>
+          <tr><td>EXT-0146</td><td>Priya Nair</td><td>Finance</td><td>Resignation</td><td>4.3 yrs</td><td>2026-05-28</td><td><span class="badge badge-green">Completed</span></td></tr>
+          <tr><td>EXT-0145</td><td>Sam Lee</td><td>HR</td><td>Retirement</td><td>12.5 yrs</td><td>2026-05-25</td><td><span class="badge badge-green">Completed</span></td></tr>
+          <tr><td>EXT-0144</td><td>Jay Patel</td><td>Engineering</td><td>Termination</td><td>1.7 yrs</td><td>2026-05-20</td><td><span class="badge badge-orange">Waived</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ DB7: ESP ═══ -->
+<div class="page" id="page6">
+  <div class="sidebar">
+    <div class="sidebar-title">⊞ Filters &amp; Inputs</div>
+    <div class="filter-group">
+      <div class="filter-label">⏱ Time Granularity</div>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="gran6" value="day"> <span>Day</span></label>
+        <label class="radio-item"><input type="radio" name="gran6" value="week"> <span>Week</span></label>
+        <label class="radio-item"><input type="radio" name="gran6" value="month" checked> <span>Month</span></label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Supplier Category</div>
+      <select><option>All Categories</option><option>Technology</option><option>Services</option><option>Hardware</option><option>Consulting</option></select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Performance Tier</div>
+      <select><option>All Tiers</option><option>Platinum</option><option>Gold</option><option>Silver</option><option>Bronze</option></select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Contract Status</div>
+      <select><option>All</option><option>Active</option><option>Expiring Soon</option><option>Expired</option></select>
+    </div>
+    <button class="reset-btn">⟳ Reset Filters</button>
+  </div>
+  <div class="main">
+    <div class="page-header">◈ Active Page Output: DB7 – ESP (External Supplier Performance)</div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-label">Active Suppliers</div><div class="kpi-value">86</div><div class="kpi-trend up">▲ +4 new this quarter</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Performance Score</div><div class="kpi-value">82.3 / 100</div><div class="kpi-trend up">▲ +3.1 pts</div></div>
+      <div class="kpi-card"><div class="kpi-label">Contracts Expiring (30d)</div><div class="kpi-value">11</div><div class="kpi-trend down">▼ Action required</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">◈ Avg Performance Score by Month</div>
+        <svg id="db7-line" viewBox="0 0 460 180" width="100%" height="180"></svg>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">◈ Suppliers by Tier</div>
+        <div class="bar-chart">
+          <div class="bar-row"><div class="bar-label">Platinum</div><div class="bar-track"><div class="bar-fill" style="width:25%;background:var(--chart-blue)"></div></div><div class="bar-val">21</div></div>
+          <div class="bar-row"><div class="bar-label">Gold</div><div class="bar-track"><div class="bar-fill" style="width:37%;background:var(--chart-yellow)"></div></div><div class="bar-val">32</div></div>
+          <div class="bar-row"><div class="bar-label">Silver</div><div class="bar-track"><div class="bar-fill" style="width:20%;background:var(--chart-teal)"></div></div><div class="bar-val">18</div></div>
+          <div class="bar-row"><div class="bar-label">Bronze</div><div class="bar-track"><div class="bar-fill" style="width:18%;background:var(--chart-orange)"></div></div><div class="bar-val">15</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="chart-title">◈ Supplier Performance Register</div>
+      <table>
+        <thead><tr><th>Supplier ID</th><th>Name</th><th>Category</th><th>Tier</th><th>Score</th><th>Contract End</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>SUP-0086</td><td>Vertex Systems</td><td>Technology</td><td><span class="badge badge-blue">Platinum</span></td><td>94/100</td><td>2026-12-31</td><td><span class="badge badge-green">Active</span></td></tr>
+          <tr><td>SUP-0085</td><td>Apex Consulting</td><td>Consulting</td><td><span class="badge badge-yellow">Gold</span></td><td>87/100</td><td>2026-06-30</td><td><span class="badge badge-orange">Expiring</span></td></tr>
+          <tr><td>SUP-0084</td><td>NetEdge Svc</td><td>Services</td><td><span class="badge badge-teal">Silver</span></td><td>78/100</td><td>2026-09-15</td><td><span class="badge badge-green">Active</span></td></tr>
+          <tr><td>SUP-0083</td><td>CoreHard Inc</td><td>Hardware</td><td><span class="badge badge-orange">Bronze</span></td><td>61/100</td><td>2026-05-31</td><td><span class="badge badge-red">Expiring</span></td></tr>
+          <tr><td>SUP-0082</td><td>Infra Cloud Co</td><td>Technology</td><td><span class="badge badge-yellow">Gold</span></td><td>89/100</td><td>2027-01-15</td><td><span class="badge badge-green">Active</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ DB8: FTE ═══ -->
+<div class="page" id="page7">
+  <div class="sidebar">
+    <div class="sidebar-title">⊞ Filters &amp; Inputs</div>
+    <div class="filter-group">
+      <div class="filter-label">⏱ Time Granularity</div>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="gran7" value="day"> <span>Day</span></label>
+        <label class="radio-item"><input type="radio" name="gran7" value="week"> <span>Week</span></label>
+        <label class="radio-item"><input type="radio" name="gran7" value="month" checked> <span>Month</span></label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Cost Center</div>
+      <select><option>All Centers</option><option>Engineering</option><option>Support</option><option>Operations</option><option>HR</option></select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Employee Grade</div>
+      <select><option>All Grades</option><option>L1 – Junior</option><option>L2 – Mid</option><option>L3 – Senior</option><option>L4 – Lead</option><option>L5 – Manager</option></select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Location</div>
+      <select><option>All Locations</option><option>Hyderabad</option><option>Bangalore</option><option>London</option><option>New York</option></select>
+    </div>
+    <button class="reset-btn">⟳ Reset Filters</button>
+  </div>
+  <div class="main">
+    <div class="page-header">◈ Active Page Output: DB8 – FTE Headcount &amp; Capacity</div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-label">Total FTEs</div><div class="kpi-value">1,762</div><div class="kpi-trend up">▲ +44 this quarter</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Utilisation</div><div class="kpi-value">79.2%</div><div class="kpi-trend up">▲ +2.1 pts</div></div>
+      <div class="kpi-card"><div class="kpi-label">Open Positions</div><div class="kpi-value">83</div><div class="kpi-trend down">▼ Hiring active</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">◈ FTE Growth Trend</div>
+        <svg id="db8-line" viewBox="0 0 460 180" width="100%" height="180"></svg>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">◈ Headcount by Grade</div>
+        <div class="bar-chart">
+          <div class="bar-row"><div class="bar-label">L1 – Junior</div><div class="bar-track"><div class="bar-fill" style="width:55%;background:var(--chart-teal)"></div></div><div class="bar-val">488</div></div>
+          <div class="bar-row"><div class="bar-label">L2 – Mid</div><div class="bar-track"><div class="bar-fill" style="width:75%;background:var(--chart-blue)"></div></div><div class="bar-val">662</div></div>
+          <div class="bar-row"><div class="bar-label">L3 – Senior</div><div class="bar-track"><div class="bar-fill" style="width:40%;background:var(--chart-purple)"></div></div><div class="bar-val">350</div></div>
+          <div class="bar-row"><div class="bar-label">L4 – Lead</div><div class="bar-track"><div class="bar-fill" style="width:22%;background:var(--chart-yellow)"></div></div><div class="bar-val">192</div></div>
+          <div class="bar-row"><div class="bar-label">L5 – Manager</div><div class="bar-track"><div class="bar-fill" style="width:8%;background:var(--chart-pink)"></div></div><div class="bar-val">70</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="chart-title">◈ Cost Center Capacity Summary</div>
+      <table>
+        <thead><tr><th>Center</th><th>Location</th><th>FTEs</th><th>Utilisation</th><th>Open Roles</th><th>Attrition (YTD)</th><th>Budget Used</th></tr></thead>
+        <tbody>
+          <tr><td>Engineering</td><td>Hyderabad</td><td>620</td><td>82%</td><td>28</td><td>6.2%</td><td>74%</td></tr>
+          <tr><td>Support</td><td>Bangalore</td><td>440</td><td>91%</td><td>15</td><td>11.4%</td><td>88%</td></tr>
+          <tr><td>Operations</td><td>London</td><td>380</td><td>68%</td><td>22</td><td>5.8%</td><td>61%</td></tr>
+          <tr><td>HR</td><td>New York</td><td>180</td><td>77%</td><td>8</td><td>3.9%</td><td>69%</td></tr>
+          <tr><td>Finance</td><td>Hyderabad</td><td>142</td><td>73%</td><td>10</td><td>7.1%</td><td>66%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ DB9: DOCS ═══ -->
+<div class="page" id="page8">
+  <div class="sidebar">
+    <div class="sidebar-title">⊞ Filters &amp; Inputs</div>
+    <div class="filter-group">
+      <div class="filter-label">⏱ Time Granularity</div>
+      <div class="radio-group">
+        <label class="radio-item"><input type="radio" name="gran8" value="day"> <span>Day</span></label>
+        <label class="radio-item"><input type="radio" name="gran8" value="week"> <span>Week</span></label>
+        <label class="radio-item"><input type="radio" name="gran8" value="month" checked> <span>Month</span></label>
+      </div>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Document Type</div>
+      <select><option>All Types</option><option>Policy</option><option>SOP</option><option>Report</option><option>Contract</option><option>Proposal</option></select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Author / Owner</div>
+      <select><option>All Authors</option><option>Jane Doe</option><option>John Smith</option><option>Alice Wong</option><option>Bob Johnson</option></select>
+    </div>
+    <div class="filter-group">
+      <div class="filter-label">Compliance Status</div>
+      <select><option>All</option><option>Compliant</option><option>Under Review</option><option>Non-Compliant</option></select>
+    </div>
+    <button class="reset-btn">⟳ Reset Filters</button>
+  </div>
+  <div class="main">
+    <div class="page-header">◈ Active Page Output: DB9 – Document Management</div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-label">Total Documents</div><div class="kpi-value">4,218</div><div class="kpi-trend up">▲ +124 this month</div></div>
+      <div class="kpi-card"><div class="kpi-label">Compliance Rate</div><div class="kpi-value">96.2%</div><div class="kpi-trend up">▲ +1.1 pts</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pending Reviews</div><div class="kpi-value">67</div><div class="kpi-trend down">▼ Overdue: 14</div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-title">◈ Monthly Document Activity</div>
+        <svg id="db9-line" viewBox="0 0 460 180" width="100%" height="180"></svg>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">◈ By Document Type</div>
+        <div class="bar-chart">
+          <div class="bar-row"><div class="bar-label">SOP</div><div class="bar-track"><div class="bar-fill" style="width:85%;background:var(--chart-blue)"></div></div><div class="bar-val">1,420</div></div>
+          <div class="bar-row"><div class="bar-label">Policy</div><div class="bar-track"><div class="bar-fill" style="width:62%;background:var(--chart-purple)"></div></div><div class="bar-val">1,040</div></div>
+          <div class="bar-row"><div class="bar-label">Report</div><div class="bar-track"><div class="bar-fill" style="width:48%;background:var(--chart-teal)"></div></div><div class="bar-val">804</div></div>
+          <div class="bar-row"><div class="bar-label">Contract</div><div class="bar-track"><div class="bar-fill" style="width:38%;background:var(--chart-yellow)"></div></div><div class="bar-val">632</div></div>
+          <div class="bar-row"><div class="bar-label">Proposal</div><div class="bar-track"><div class="bar-fill" style="width:20%;background:var(--chart-pink)"></div></div><div class="bar-val">322</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="chart-title">◈ Recent Document Activity</div>
+      <table>
+        <thead><tr><th>Doc ID</th><th>Title</th><th>Type</th><th>Author</th><th>Last Modified</th><th>Review Due</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>DOC-4218</td><td>Data Retention Policy v4</td><td>Policy</td><td>Jane Doe</td><td>2026-05-18</td><td>2026-08-18</td><td><span class="badge badge-green">Compliant</span></td></tr>
+          <tr><td>DOC-4217</td><td>Onboarding SOP 2026</td><td>SOP</td><td>Alice Wong</td><td>2026-05-17</td><td>2026-05-25</td><td><span class="badge badge-yellow">Under Review</span></td></tr>
+          <tr><td>DOC-4216</td><td>Q1 Finance Report</td><td>Report</td><td>Bob Johnson</td><td>2026-05-15</td><td>N/A</td><td><span class="badge badge-green">Compliant</span></td></tr>
+          <tr><td>DOC-4215</td><td>Vendor Contract – Vertex</td><td>Contract</td><td>John Smith</td><td>2026-05-14</td><td>2026-05-20</td><td><span class="badge badge-red">Overdue</span></td></tr>
+          <tr><td>DOC-4214</td><td>Cloud Infra Proposal</td><td>Proposal</td><td>Carlos Ray</td><td>2026-05-12</td><td>2026-06-12</td><td><span class="badge badge-green">Compliant</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── TAB SWITCH ── */
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t,idx) => t.classList.toggle('active', idx===i));
+  document.querySelectorAll('.page').forEach((p,idx) => p.classList.toggle('active', idx===i));
+}
+
+/* ── DRAW LINE CHART ── */
+function drawLine(id, data, color, labels) {
+  const svg = document.getElementById(id);
+  if(!svg) return;
+  const W=460, H=160, padL=36, padR=10, padT=16, padB=30;
+  const min=Math.min(...data)*0.85, max=Math.max(...data)*1.08;
+  const xs=i=>padL+(i/(data.length-1))*(W-padL-padR);
+  const ys=v=>padT+(1-(v-min)/(max-min))*(H-padT-padB);
+  const pts=data.map((v,i)=>`${xs(i)},${ys(v)}`).join(' ');
+  const area=`M${xs(0)},${ys(data[0])} `+data.map((v,i)=>`L${xs(i)},${ys(v)}`).join(' ')+` L${xs(data.length-1)},${H-padB} L${xs(0)},${H-padB} Z`;
+  let yTicks='';
+  for(let k=0;k<=4;k++){
+    const v=min+(max-min)*k/4;
+    const y=ys(v);
+    yTicks+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e2e6ef" stroke-width="1"/>`;
+    yTicks+=`<text x="${padL-4}" y="${y+4}" text-anchor="end" font-size="9" fill="#6b7a99">${Math.round(v)}</text>`;
+  }
+  let xLabels='';
+  labels.forEach((l,i)=>{
+    xLabels+=`<text x="${xs(i)}" y="${H-padB+14}" text-anchor="middle" font-size="9" fill="#6b7a99">${l}</text>`;
+  });
+  let dots='';
+  data.forEach((v,i)=>{
+    dots+=`<circle cx="${xs(i)}" cy="${ys(v)}" r="4" fill="${color}" stroke="#fff" stroke-width="2"/>`;
+  });
+  svg.innerHTML=`
+    <defs><linearGradient id="grad${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.18"/><stop offset="100%" stop-color="${color}" stop-opacity="0.01"/></linearGradient></defs>
+    ${yTicks}${xLabels}
+    <path d="${area}" fill="url(#grad${id})"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}`;
+}
+
+/* ── DRAW DONUT ── */
+function drawDonut(id, segments) {
+  const svg = document.getElementById(id);
+  if(!svg) return;
+  const cx=65, cy=65, r=52, inner=36;
+  let start=-Math.PI/2, paths='';
+  segments.forEach(s=>{
+    const angle=Math.PI*2*(s.pct/100);
+    const end=start+angle;
+    const x1=cx+r*Math.cos(start), y1=cy+r*Math.sin(start);
+    const x2=cx+r*Math.cos(end), y2=cy+r*Math.sin(end);
+    const ix1=cx+inner*Math.cos(start), iy1=cy+inner*Math.sin(start);
+    const ix2=cx+inner*Math.cos(end), iy2=cy+inner*Math.sin(end);
+    const lg=angle>Math.PI?1:0;
+    paths+=`<path d="M${ix1},${iy1} L${x1},${y1} A${r},${r} 0 ${lg},1 ${x2},${y2} L${ix2},${iy2} A${inner},${inner} 0 ${lg},0 ${ix1},${iy1} Z" fill="${s.color}" opacity="0.9"/>`;
+    start=end;
+  });
+  svg.innerHTML=paths;
+}
+
+/* ── DB1 DATA ── */
+const DB1_BASE={
+  kpi1:'1,482', kpi2:'8,640 hrs', kpi3:'42.5 days',
+  t1:'▲ +12% vs last month', t2:'▲ +8.3% vs last month', t3:'▼ −4.1% improvement',
+  lineData:[210,240,260,255,310,380], lineLabels:['Jan','Feb','Mar','Apr','May','Jun'],
+  bars:[
+    {label:'Software Dev',val:320,pct:100,color:'var(--chart-blue)'},
+    {label:'Data Science',val:260,pct:81,color:'var(--chart-teal)'},
+    {label:'Cloud Infra',val:190,pct:59,color:'var(--chart-purple)'},
+    {label:'QA Testing',val:140,pct:44,color:'var(--chart-pink)'},
+    {label:'DevOps',val:90,pct:28,color:'var(--chart-yellow)'}
+  ],
+  rows:[
+    ['REQ-00124','2026-05-18 10:14','Jane Doe','Project Nexus Alpha','APAC','Software Dev','120 hrs'],
+    ['REQ-00123','2026-05-17 14:22','John Smith','Quantum DB Upgrade','Europe','Cloud Infra','85 hrs'],
+    ['REQ-00122','2026-05-15 09:05','Alice Wong','Data Pipeline V2','AMER','Data Science','240 hrs'],
+    ['REQ-00121','2026-05-14 16:40','Bob Johnson','Automated QA Suite','APAC','QA Testing','60 hrs'],
+    ['REQ-00120','2026-05-12 11:11','Carlos Ray','DevOps Pipeline','Europe','DevOps','110 hrs']
+  ]
+};
+
+const DB1_REGION={
+  APAC:{kpi1:'421',kpi2:'2,410 hrs',rows:0},
+  Europe:{kpi1:'398',kpi2:'2,140 hrs',rows:1},
+  AMER:{kpi1:'312',kpi2:'1,860 hrs',rows:2}
+};
+
+function renderDB1Bars(bars){
+  const c=document.getElementById('db1-bars'); if(!c) return;
+  c.innerHTML=bars.map(b=>`
+    <div class="bar-row">
+      <div class="bar-label">${b.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${b.pct}%;background:${b.color}"></div></div>
+      <div class="bar-val">${b.val} hrs</div>
+    </div>`).join('');
+}
+
+function renderDB1Rows(rows){
+  const c=document.getElementById('db1-tbody'); if(!c) return;
+  const scopes=['Software Dev','Cloud Infra','Data Science','QA Testing','DevOps'];
+  const badges=['badge-blue','badge-teal','badge-purple','badge-pink','badge-yellow'];
+  c.innerHTML=rows.map(r=>{
+    const si=scopes.indexOf(r[5]);
+    const badge=si>=0?badges[si]:'badge-blue';
+    return `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><span class="badge ${badge}">${r[5]}</span></td><td>${r[6]}</td></tr>`;
+  }).join('');
+}
+
+function updateDB1(){
+  const gran=document.querySelector('input[name="gran0"]:checked').value;
+  const region=document.getElementById('db1-region').value;
+  document.getElementById('db1-gran-label').textContent=gran.charAt(0).toUpperCase()+gran.slice(1);
+  let d={...DB1_BASE};
+  if(region==='APAC'){
+    d.kpi1=DB1_REGION.APAC.kpi1; d.kpi2=DB1_REGION.APAC.kpi2;
+    d.rows=[DB1_BASE.rows[0],DB1_BASE.rows[3]];
+    d.bars=DB1_BASE.bars.map(b=>({...b,val:Math.round(b.val*.56),pct:Math.round(b.pct*.56)}));
+  } else if(region==='Europe'){
+    d.kpi1=DB1_REGION.Europe.kpi1; d.kpi2=DB1_REGION.Europe.kpi2;
+    d.rows=[DB1_BASE.rows[1],DB1_BASE.rows[4]];
+    d.bars=DB1_BASE.bars.map(b=>({...b,val:Math.round(b.val*.48),pct:Math.round(b.pct*.48)}));
+  } else if(region==='AMER'){
+    d.kpi1=DB1_REGION.AMER.kpi1; d.kpi2=DB1_REGION.AMER.kpi2;
+    d.rows=[DB1_BASE.rows[2]];
+    d.bars=DB1_BASE.bars.map(b=>({...b,val:Math.round(b.val*.38),pct:Math.round(b.pct*.38)}));
+  }
+  const granMap={day:[28,31,42,35,44,51],week:[6,8,10,9,12,16],month:DB1_BASE.lineData};
+  const lMap={day:['Mon','Tue','Wed','Thu','Fri','Sat'],week:['W1','W2','W3','W4','W5','W6'],month:['Jan','Feb','Mar','Apr','May','Jun']};
+  document.getElementById('db1-kpi1').textContent=d.kpi1;
+  document.getElementById('db1-kpi2').textContent=d.kpi2;
+  document.getElementById('db1-kpi3').textContent=d.kpi3;
+  document.getElementById('db1-t1').textContent=d.t1;
+  document.getElementById('db1-t2').textContent=d.t2;
+  document.getElementById('db1-t3').textContent=d.t3;
+  renderDB1Bars(d.bars);
+  renderDB1Rows(d.rows);
+  drawLine('db1-line',granMap[gran],'#1a73e8',lMap[gran]);
+}
+
+function resetDB1(){
+  document.querySelectorAll('input[name="gran0"]').forEach(r=>r.checked=r.value==='month');
+  document.getElementById('db1-region').value='All Regions (APAC, Europe, AMER…)';
+  document.getElementById('db1-project').value='All Projects';
+  document.getElementById('db1-status').value='All Statuses (Active, Pending…)';
+  document.getElementById('db1-mgr').value='All Managers';
+  document.getElementById('db1-type').value='All Types';
+  updateDB1();
+}
+
+function updateDB2() {
+  const gran=document.querySelector('input[name="gran1"]:checked').value;
+  const granMap={day:[38,42,45,39,48,52],week:[9,11,12,10,13,15],month:[48,55,62,58,68,74]};
+  const lMap={day:['Mon','Tue','Wed','Thu','Fri','Sat'],week:['W1','W2','W3','W4','W5','W6'],month:['Jan','Feb','Mar','Apr','May','Jun']};
+  drawLine('db2-line',granMap[gran],'#7c4dff',lMap[gran]);
+}
+
+function resetDB2(){
+  document.querySelectorAll('input[name="gran1"]').forEach(r=>r.checked=r.value==='month');
+  updateDB2();
+}
+
+/* ── INIT ALL CHARTS ── */
+function initAll(){
+  // DB1
+  renderDB1Bars(DB1_BASE.bars);
+  renderDB1Rows(DB1_BASE.rows);
+  drawLine('db1-line',[210,240,260,255,310,380],'#1a73e8',['Jan','Feb','Mar','Apr','May','Jun']);
+
+  // DB2 donut
+  drawDonut('db2-donut',[
+    {pct:40,color:'#1a73e8'},{pct:25,color:'#7c4dff'},{pct:20,color:'#00bfa5'},{pct:15,color:'#ffab00'}
+  ]);
+  document.getElementById('db2-legend').innerHTML=`
+    <div class="legend-item"><div class="legend-dot" style="background:#1a73e8"></div><div class="legend-name">Engineering</div><div class="legend-pct">40%</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#7c4dff"></div><div class="legend-name">Operations</div><div class="legend-pct">25%</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#00bfa5"></div><div class="legend-name">Finance</div><div class="legend-pct">20%</div></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ffab00"></div><div class="legend-name">Marketing</div><div class="legend-pct">15%</div></div>`;
+  drawLine('db2-line',[48,55,62,58,68,74],'#7c4dff',['Jan','Feb','Mar','Apr','May','Jun']);
+
+  // DB3
+  drawLine('db3-line',[22,28,18,34,20,15],'#ff4081',['Jan','Feb','Mar','Apr','May','Jun']);
+
+  // DB4
+  drawLine('db4-line',[140,162,148,175,192,180],'#00bfa5',['Jan','Feb','Mar','Apr','May','Jun']);
+
+  // DB5 donut
+  drawDonut('db5-donut',[
+    {pct:72,color:'#00c853'},{pct:18,color:'#ffab00'},{pct:10,color:'#d50000'}
+  ]);
+  drawLine('db5-line',[44,48,52,55,58,62],'#00c853',['Jan','Feb','Mar','Apr','May','Jun']);
+
+  // DB6
+  drawLine('db6-line',[18,22,26,20,31,28],'#ff6d00',['Jan','Feb','Mar','Apr','May','Jun']);
+
+  // DB7
+  drawLine('db7-line',[76,79,80,82,81,84],'#ffab00',['Jan','Feb','Mar','Apr','May','Jun']);
+
+  // DB8
+  drawLine('db8-line',[1640,1672,1700,1720,1745,1762],'#1a73e8',['Jan','Feb','Mar','Apr','May','Jun']);
+
+  // DB9
+  drawLine('db9-line',[620,680,740,800,880,940],'#7c4dff',['Jan','Feb','Mar','Apr','May','Jun']);
+}
+
+document.addEventListener('DOMContentLoaded', initAll);
+</script>
+</body>
+</html>
